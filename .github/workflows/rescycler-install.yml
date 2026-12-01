@@ -1,0 +1,35 @@
+name: Fresh Mac install
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['Formula/rescycler.rb', '.github/workflows/rescycler-install.yml']
+permissions: {}
+jobs:
+  install:
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+    steps:
+      - name: Build from the public tap
+        run: |
+          set -eu
+          test "$(uname -m)" = arm64
+          brew install yurykoretskiy/tap/rescycler
+          brew test yurykoretskiy/tap/rescycler
+      - name: Open the installed app with fresh preferences
+        run: |
+          set -eu
+          if defaults read space.yurykoretskiy.ResCycler >/dev/null 2>&1; then
+            echo "Unexpected existing preferences"; exit 1
+          fi
+          rescycler
+          sleep 8
+          pgrep -x ResCycler
+          pkill -TERM -x ResCycler
+      - name: Uninstall
+        run: |
+          brew uninstall rescycler
+          ! command -v rescycler
