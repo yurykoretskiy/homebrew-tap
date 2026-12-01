@@ -18,6 +18,9 @@ class Rescycler < Formula
   def install
     resource("keyboard-shortcuts").stage(buildpath/"Vendor/KeyboardShortcuts")
     ENV["DISPLAYPLACER_PREFIX"] = Formula["displayplacer"].opt_prefix
+    # Homebrew already sandboxes the build. macOS rejects a nested SwiftPM sandbox.
+    inreplace "scripts/build-app", "swift build -c", "swift build --disable-sandbox -c"
+    ENV["CLANG_MODULE_CACHE_PATH"] = (buildpath/".module-cache").to_s
     system "./scripts/build-app"
     libexec.install ".build/ResCycler.app"
     (bin/"rescycler").write <<~SH
