@@ -1,9 +1,9 @@
 class Rescycler < Formula
   desc "Arrange a portable monitor and cycle MacBook display resolutions"
   homepage "https://github.com/yurykoretskiy/rescycler"
-  url "https://github.com/yurykoretskiy/rescycler/archive/refs/tags/v1.3.0-beta.1.tar.gz"
-  version "1.3.0-beta.1"
-  sha256 "ba192fcf669b6d174e4be78801204046d49799788343e84212d2b52fa9bf1269"
+  url "https://github.com/yurykoretskiy/rescycler/archive/refs/tags/v1.3.0-beta.2.tar.gz"
+  version "1.3.0-beta.2"
+  sha256 "4d27d7118b52006b0969da3e4efc124652f67bec2f4c3971b57a57e37da2fcf9"
   license "MIT"
 
   depends_on arch: :arm64
@@ -36,7 +36,8 @@ class Rescycler < Formula
   test do
     app = libexec/"ResCycler.app"
     assert_path_exists app/"Contents/MacOS/ResCycler"
-    resource_dir = app/"Contents/Resources/ResCycler_ResCycler.bundle/Contents/Resources"
+    bundle = app/"Contents/Resources/ResCycler_ResCycler.bundle"
+    resource_dir = (bundle/"Contents/Resources").directory? ? bundle/"Contents/Resources" : bundle
     assert_predicate resource_dir/"displayplacer", :executable?
     assert_path_exists resource_dir/"MenuBarIcon.pdf"
     system "/usr/bin/codesign", "--verify", "--strict", app
